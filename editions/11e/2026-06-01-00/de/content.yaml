@@ -164,7 +164,7 @@ document:
     - type: keyvals
       items:
         - label: "3. Verwundungen zuteilen (siehe unten)"
-          text:
+          text: ""
         - label: "4. Rettungswurf (RE) und Rüstungswurf (RW) (05.04)"
           text: "W6 gegen RE oder W6 - DS gegen RW. Unmodifizierte 1 fügt immer Schaden zu."
         - label: "5. Schaden (05.04)"
