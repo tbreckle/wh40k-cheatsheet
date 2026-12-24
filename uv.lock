@@ -867,7 +867,7 @@ wheels = [
 
 [[package]]
 name = "wh40k-cheatsheet"
-version = "1.0.0"
+version = "1.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "jinja2" },

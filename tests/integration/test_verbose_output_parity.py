@@ -20,7 +20,7 @@ def test_html_and_pdf_bytes_identical_with_and_without_verbose(tmp_path, capsys)
     # A single shared root, not two separate copies: two directory copies with different
     # absolute paths could differ in the output for a reason unrelated to verbosity.
     root = _project_root(tmp_path)
-    revision = next((root / "editions" / "11e").iterdir()).name
+    revision = max(path.name for path in (root / "editions" / "11e").iterdir())
 
     main(["--project-root", str(root), "generate", "--edition", "11e", "--language", "en"])
     capsys.readouterr()

@@ -203,7 +203,7 @@ def test_output_stem_de_no_omission():
 
 
 def _shipped_documents() -> list[tuple[str, list[dict]]]:
-    latest = {"11e": "2026-06-01-00"}
+    latest = {"11e": "2026-12-09-00"}
     triples = [("11e", "en"), ("11e", "de")]
     documents = []
     for edition_id, language in triples:

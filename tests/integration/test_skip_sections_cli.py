@@ -45,7 +45,7 @@ def test_skip_flag_writes_partial_sheet_and_prints_its_path(tmp_path, capsys):
     lines = [line for line in captured.out.splitlines() if line.strip()]
     assert len(lines) == 1
     assert lines[0].endswith("en-no-core-stratagems.pdf")
-    assert (root / "out" / "11e" / "2026-06-01-00" / "en-no-core-stratagems.pdf").is_file()
+    assert (root / "out" / "11e" / "2026-12-09-00" / "en-no-core-stratagems.pdf").is_file()
 
 
 def test_generate_without_skip_flags_prints_one_line_for_full_sheet(tmp_path, capsys):
@@ -98,7 +98,7 @@ def test_two_skip_flags_combine_into_one_file_regardless_of_order(tmp_path, caps
 
     assert exit_code == 0
     assert captured.out.strip().endswith("en-no-core-rules-core-stratagems.pdf")
-    assert (root / "out" / "11e" / "2026-06-01-00" / "en-no-core-rules-core-stratagems.pdf").is_file()
+    assert (root / "out" / "11e" / "2026-12-09-00" / "en-no-core-rules-core-stratagems.pdf").is_file()
 
 
 def test_all_four_skip_flags_exit_1_and_write_nothing(tmp_path, capsys):

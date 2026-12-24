@@ -83,6 +83,12 @@ uv run wh40k-cheatsheet list
 uv run wh40k-cheatsheet generate --edition 11e --language en
 ```
 
+To see what changed between revisions, build a history PDF:
+
+```bash
+uv run wh40k-cheatsheet history --edition 11e
+```
+
 `--edition` is required; `--revision` and `--language` default to the latest revision and all
 languages if omitted. Add `--print-friendly` for an extra black/white/grey PDF. Output lands in `out/`. Run `uv run wh40k-cheatsheet --help` (or `<subcommand> --help`)
 for the full option list.

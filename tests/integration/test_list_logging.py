@@ -27,10 +27,11 @@ def _project_root(tmp_path: Path) -> Path:
 
 def test_list_stdout_unchanged_by_this_feature(tmp_path, capsys):
     root = _project_root(tmp_path)
-    revision = next((root / "editions" / "11e").iterdir()).name
+    revisions = sorted(path.name for path in (root / "editions" / "11e").iterdir())
 
     exit_code = main(["--project-root", str(root), "list"])
 
     captured = capsys.readouterr()
     assert exit_code == 0
-    assert captured.out == (f"11e:\n  languages: de, en\n  revisions:\n    - {revision} (latest)\n")
+    listed = "".join(f"    - {revision}\n" for revision in revisions[:-1])
+    assert captured.out == (f"11e:\n  languages: de, en\n  revisions:\n{listed}    - {revisions[-1]} (latest)\n")

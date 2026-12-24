@@ -10,7 +10,14 @@ from wh40k_cheatsheet.content import ContentError
 from wh40k_cheatsheet.content.sections import SECTION_IDS
 from wh40k_cheatsheet.logging_setup import configure_logging
 from wh40k_cheatsheet.pdf import PdfError
-from wh40k_cheatsheet.pipeline import Paths, PipelineError, generate, list_inventory, package_all
+from wh40k_cheatsheet.pipeline import (
+    Paths,
+    PipelineError,
+    generate,
+    generate_history,
+    list_inventory,
+    package_all,
+)
 from wh40k_cheatsheet.render import RenderError
 from wh40k_cheatsheet.revision.discovery import MalformedRevisionDirectoryError, NoRevisionsError, RevisionNotFoundError
 from wh40k_cheatsheet.revision.identifier import InvalidRevisionIdError, RevisionId
@@ -87,6 +94,37 @@ def _cmd_generate(args: argparse.Namespace) -> int:
         print(f"{doc.edition_id} / {doc.revision} / {doc.language} -> {doc.pdf_path}")
         if doc.print_pdf_path is not None:
             print(f"{doc.edition_id} / {doc.revision} / {doc.language} (print-friendly) -> {doc.print_pdf_path}")
+    return 0
+
+
+def _cmd_history(args: argparse.Namespace) -> int:
+    """Handle the `history` subcommand: write the revision history PDF(s) and print their paths.
+
+    Args:
+        args: Parsed CLI arguments (`project_root`, `edition`, `from_revision`, `to_revision`,
+            `language`, `print_friendly`).
+
+    Returns:
+        The process exit code (always `0`; failures raise instead).
+    """
+    project_root = Path(args.project_root)
+    config = load_project_config(project_root / "project.yaml")
+
+    documents = generate_history(
+        config,
+        _default_paths(project_root),
+        args.edition,
+        from_revision=RevisionId.parse(args.from_revision) if args.from_revision else None,
+        to_revision=RevisionId.parse(args.to_revision) if args.to_revision else None,
+        language=args.language,
+        print_friendly=args.print_friendly,
+    )
+
+    for doc in documents:
+        label = f"{doc.edition_id} / {doc.first} -> {doc.last} / {doc.language}"
+        print(f"{label} -> {doc.pdf_path}")
+        if doc.print_pdf_path is not None:
+            print(f"{label} (print-friendly) -> {doc.print_pdf_path}")
     return 0
 
 
@@ -201,7 +239,7 @@ def build_parser() -> argparse.ArgumentParser:
     """Construct the full `wh40k-cheatsheet` argument parser, including its subcommands.
 
     Returns:
-        The configured top-level parser, with `generate` and `list` subparsers attached.
+        The configured top-level parser, with all subcommand parsers attached.
     """
     parser = argparse.ArgumentParser(prog="wh40k-cheatsheet")
     parser.add_argument("--project-root", default=".", help="Repository root containing project.yaml")
@@ -225,6 +263,19 @@ def build_parser() -> argparse.ArgumentParser:
             help=f"Omit the '{section_id}' section from the generated sheet(s)",
         )
     generate_parser.set_defaults(func=_cmd_generate)
+
+    history_parser = subparsers.add_parser("history", help="Generate a PDF of the changes between revisions")
+    _add_verbose_flag(history_parser, suppress_default=True)
+    history_parser.add_argument("--edition", required=True)
+    history_parser.add_argument(
+        "--from", dest="from_revision", default=None, help="First revision (YYYY-MM-DD-NN); defaults to the oldest"
+    )
+    history_parser.add_argument(
+        "--to", dest="to_revision", default=None, help="Last revision (YYYY-MM-DD-NN); defaults to the latest"
+    )
+    history_parser.add_argument("--language", default=None, help="Language code; defaults to all")
+    history_parser.add_argument("--print-friendly", action="store_true", help="Also generate a black/white/grey PDF")
+    history_parser.set_defaults(func=_cmd_history)
 
     list_parser = subparsers.add_parser("list", help="List available editions, languages, and revisions")
     _add_verbose_flag(list_parser, suppress_default=True)
