@@ -23,6 +23,24 @@ sections actually omitted in sheet order - the full sheet's own file is never to
 the edition doesn't have is a harmless no-op, written under the normal file name. Full contract:
 `specs/015-skip-sheet-sections/contracts/cli-skip-flags.md`.
 
+## Revision history
+
+```bash
+uv run wh40k-cheatsheet history --edition 11e                                  # oldest to latest, all languages
+uv run wh40k-cheatsheet history --edition 11e --from 2026-12-09-00 --language de
+uv run wh40k-cheatsheet history --edition 11e --to 2026-12-09-00 --print-friendly
+```
+
+Writes `out/<edition-id>/history/<first>_<last>/<lang-code>.{html,pdf}`: one section for each pair of
+consecutive revisions in the range, so every revision in between is covered. Each row shows the old
+and new wording with the changed words marked. It needs at least two revisions, and every one in the
+range needs content for the requested language.
+
+What counts as a change is wording: moving or reordering blocks, page breaks and markup are not
+reported. The PDF's headings come from the last revision's `i18n` mapping, with English defaults:
+`history_title`, `history_before`, `history_after`, `history_changed`, `history_added`,
+`history_removed`, `history_legend`, `history_no_changes`, and `label_cost` for stratagem costs.
+
 ### Progress logging & verbose mode
 
 By default, `generate` prints one `INFO` line per major stage (config loaded, revision resolved,

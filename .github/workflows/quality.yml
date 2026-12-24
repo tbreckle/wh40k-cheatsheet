@@ -115,7 +115,7 @@ jobs:
       - name: Sync environment
         run: uv sync --locked
 
-      - name: Build every declared edition/language
+      - name: Build every declared edition/language and its revision history
         run: uv run wh40k-cheatsheet package
 
       - name: Upload built PDFs

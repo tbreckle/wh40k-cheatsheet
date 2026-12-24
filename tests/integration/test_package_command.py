@@ -88,7 +88,7 @@ def test_package_all_stages_real_content_flat_and_named(tmp_path):
     # this only asserts 11e's own outputs are present and correctly named, not that they're
     # the only ones.
     staged_names = {p.name for p in staged}
-    assert {"11e-en.pdf", "11e-de.pdf"} <= staged_names
+    assert {"11e-en.pdf", "11e-de.pdf", "11e-en-history.pdf", "11e-de-history.pdf"} <= staged_names
     for path in staged:
         assert path.is_file()
         assert path.read_bytes().startswith(b"%PDF-")
@@ -100,12 +100,62 @@ def test_package_all_picks_up_a_new_edition_automatically(tmp_path):
     staged = package_all(config, _paths(root), tmp_path / "dist")
 
     staged_names = {p.name for p in staged}
-    assert staged_names == {"11e-en.pdf", "11e-de.pdf", "9e-en.pdf"}
+    # 9e has a single revision, so there is nothing to build a history from.
+    assert staged_names == {"11e-en.pdf", "11e-de.pdf", "11e-en-history.pdf", "11e-de-history.pdf", "9e-en.pdf"}
+
+
+def _add_revision(root: Path, revision: str, language: str) -> None:
+    directory = root / "editions" / "9e" / revision / language
+    directory.mkdir(parents=True)
+    (directory / "content.yaml").write_text(SECOND_EDITION_CONTENT, encoding="utf-8")
+
+
+def _declare_german_for_second_edition(root: Path) -> None:
+    project_yaml = root / "project.yaml"
+    project_yaml.write_text(project_yaml.read_text(encoding="utf-8") + "      de: {}\n", encoding="utf-8")
+
+
+def test_package_all_history_of_a_new_language_starts_at_its_first_revision(tmp_path):
+    root = _project_root_with_second_edition(tmp_path)
+    _declare_german_for_second_edition(root)
+    for revision in ("2026-02-01-00", "2026-03-01-00"):
+        _add_revision(root, revision, "en")
+        _add_revision(root, revision, "de")
+
+    staged = package_all(load_project_config(root / "project.yaml"), _paths(root), tmp_path / "dist")
+
+    assert {"9e-en-history.pdf", "9e-de-history.pdf"} <= {p.name for p in staged}
+    history = root / "out" / "9e" / "history"
+    assert (history / "2026-01-01-00_2026-03-01-00" / "en.pdf").is_file()
+    assert (history / "2026-02-01-00_2026-03-01-00" / "de.pdf").is_file()
+
+
+def test_package_all_skips_the_history_of_a_language_with_one_revision(tmp_path):
+    root = _project_root_with_second_edition(tmp_path)
+    _declare_german_for_second_edition(root)
+    _add_revision(root, "2026-02-01-00", "en")
+    _add_revision(root, "2026-02-01-00", "de")
+
+    staged = package_all(load_project_config(root / "project.yaml"), _paths(root), tmp_path / "dist")
+
+    staged_names = {p.name for p in staged}
+    assert {"9e-en-history.pdf", "9e-de.pdf"} <= staged_names
+    assert "9e-de-history.pdf" not in staged_names
+
+
+def test_package_all_fails_loudly_on_broken_content_in_an_older_revision(tmp_path):
+    root = _project_root(tmp_path)
+    (root / "editions" / "11e" / "2026-06-01-00" / "de" / "content.yaml").write_text(
+        "not: valid: yaml: [[[", encoding="utf-8"
+    )
+
+    with pytest.raises(ContentError):
+        package_all(load_project_config(root / "project.yaml"), _paths(root), tmp_path / "dist")
 
 
 def test_package_all_fails_loudly_on_broken_content(tmp_path):
     root = _project_root(tmp_path)
-    (root / "editions" / "11e" / "2026-06-01-00" / "de" / "content.yaml").write_text(
+    (root / "editions" / "11e" / "2026-12-09-00" / "de" / "content.yaml").write_text(
         "not: valid: yaml: [[[", encoding="utf-8"
     )
     config = load_project_config(root / "project.yaml")

@@ -13,6 +13,7 @@ Feature: [spec.md](../spec.md) · Plan: [plan.md](../plan.md) · Data model: [da
 | G3 | If generation fails for any single edition/language, the command exits non-zero and no partial/complete `dist/` is presented as successful - the CI step that ran it fails, so nothing downstream (artifact upload, release publish) ever sees a partial build | Edge case: "the whole build step fails... a release is all-editions-and-languages or nothing" |
 | G4 | Adding a new edition or language to `project.yaml` is picked up automatically on the next run - no code or CI change required | FR-002; SC-005 |
 | G5 | `--project-root` behaves identically to `generate`/`list`'s existing flag (defaults to `.`) | Consistency with existing CLI conventions |
+| G6 | Each edition with at least two revisions also gets one revision history per language, staged at `<dist-dir>/<edition_id>-<language>-history.pdf`. A language's history starts at the first revision that has content for it; with only one such revision it is skipped | Amendment 2026-12-24: histories are built and released alongside the sheets |
 
 ## Example
 
@@ -20,6 +21,8 @@ Feature: [spec.md](../spec.md) · Plan: [plan.md](../plan.md) · Data model: [da
 uv run wh40k-cheatsheet package
 # dist/11e-en.pdf
 # dist/11e-de.pdf
+# dist/11e-en-history.pdf
+# dist/11e-de-history.pdf
 
 uv run wh40k-cheatsheet package --dist-dir out/dist --project-root ./repo-checkout
 ```

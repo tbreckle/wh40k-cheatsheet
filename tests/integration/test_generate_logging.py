@@ -16,7 +16,7 @@ def _project_root(tmp_path: Path) -> Path:
 
 
 def _revision_id(root: Path, edition: str = "11e") -> str:
-    return next((root / "editions" / edition).iterdir()).name
+    return max(path.name for path in (root / "editions" / edition).iterdir())
 
 
 def test_default_generate_emits_ordered_info_stage_messages_and_preserves_stdout(tmp_path, capsys):

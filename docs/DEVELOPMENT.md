@@ -81,7 +81,10 @@ uv run wh40k-cheatsheet validate-version release/1.2.0 --fix    # ...or rewrite 
 ```
 
 `package` stages every declared edition/language as `dist/<edition_id>-<language>.pdf`, flat -
-what CI attaches to a GitHub Release. `validate-version` is a no-op on any branch that isn't
+what CI attaches to a GitHub Release. Each edition with at least two revisions also gets
+`dist/<edition_id>-<language>-history.pdf` (the changes between revisions, see
+[CONTENT_AUTHORING.md](CONTENT_AUTHORING.md#revision-history)), uploaded and released with the
+sheets. `validate-version` is a no-op on any branch that isn't
 `release/*`/`hotfix/*`; with `--fix`, a version mismatch is corrected instead of failing the
 command (a malformed branch version still fails either way). Merging a `release/*`/`hotfix/*`
 branch into `main` publishes (or updates) a GitHub Release tagged `v<version>`, marked as a

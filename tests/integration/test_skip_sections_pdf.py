@@ -206,7 +206,7 @@ def test_generate_rejects_omitting_all_four_sections(tmp_path):
 
 def test_multilanguage_run_fails_before_writing_any_language_if_one_would_be_empty(tmp_path):
     root = _project_root(tmp_path)
-    de_content_path = root / "editions" / "11e" / "2026-06-01-00" / "de" / "content.yaml"
+    de_content_path = root / "editions" / "11e" / "2026-12-09-00" / "de" / "content.yaml"
     de_content_path.write_text(
         """
 document:
@@ -266,7 +266,7 @@ def test_print_friendly_and_multilanguage_all_omit_the_same_section(tmp_path):
 
 def test_generate_rejects_skip_against_content_with_no_section_markers(tmp_path):
     root = _project_root(tmp_path)
-    content_path = root / "editions" / "11e" / "2026-06-01-00" / "en" / "content.yaml"
+    content_path = root / "editions" / "11e" / "2026-12-09-00" / "en" / "content.yaml"
     text = content_path.read_text(encoding="utf-8")
     stripped_lines = []
     skip_next_id_line = False

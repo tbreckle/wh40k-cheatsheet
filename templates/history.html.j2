@@ -1,0 +1,197 @@
+{#
+============================================================================
+Revision history template (`wh40k-cheatsheet history`).
+
+Autoescape is ON and nothing here is injected with `| safe`: all text arrives
+as plain spans from wh40k_cheatsheet.history.
+
+document:
+title, edition, language, range_from, range_to
+print_friendly (bool) - grayscale, set by the pipeline
+i18n (optional; every key falls back to English):
+  page, history_title, history_before, history_after, history_changed,
+  history_added, history_removed, history_legend, history_no_changes
+steps: [ { from, to, counts: {changed, added, removed},
+           groups: [ { title, changes: [ { kind, old: [span], new: [span] } ] } ] } ]
+span: { text, changed }
+============================================================================
+#}
+{%- set i18n = document.i18n -%}
+{%- set print_friendly = document.print_friendly | default(false) -%}
+{%- set heading = i18n.history_title | default('Change history') -%}
+{%- macro wording(spans, tag) -%}
+{%- for span in spans -%}
+{%- if span.changed %}<{{ tag }}>{{ span.text }}</{{ tag }}>{% else %}{{ span.text }}{% endif -%}
+{%- else -%}
+<span class="none">—</span>
+{%- endfor -%}
+{%- endmacro -%}
+<!doctype html>
+<html lang="{{ document.language }}">
+
+<head>
+  <meta charset="utf-8">
+  <title>{{ document.title }} - {{ heading }}</title>
+  <style>
+    :root {
+      --dark: {{ '#262626' if print_friendly else '#1e4d34' }};
+      --sub: {{ '#e6e6e6' if print_friendly else '#dcefe1' }};
+      --rule: {{ '#999999' if print_friendly else '#b9bfb0' }};
+      --del-bg: {{ '#e0e0e0' if print_friendly else '#f7e0e0' }};
+      --del-ink: {{ '#000000' if print_friendly else '#9c3030' }};
+      --ins-bg: {{ '#cccccc' if print_friendly else '#c8ecd3' }};
+      --ins-ink: {{ '#000000' if print_friendly else '#14532d' }};
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm 8mm 11mm 8mm;
+
+      @top-center {
+        content: "{{ document.title }} - {{ heading }}";
+        font: 700 7pt/1 "DejaVu Sans", sans-serif;
+        color: var(--dark);
+      }
+
+      @bottom-left {
+        content: "Edition {{ document.edition }} · rev {{ document.range_from }} → {{ document.range_to }}";
+        font: 6.5pt/1 "DejaVu Sans", sans-serif;
+      }
+
+      @bottom-right {
+        content: "{{ i18n.page | default('Page') }} " counter(page) " / " counter(pages);
+        font: 6.5pt/1 "DejaVu Sans", sans-serif;
+      }
+    }
+
+    body {
+      margin: 0;
+      font-family: "DejaVu Sans", "Noto Sans", sans-serif;
+      font-size: 7.8pt;
+      line-height: 1.3;
+      color: #17170f;
+    }
+
+    h1 {
+      margin: 0 0 2pt;
+      font-size: 14pt;
+      color: var(--dark);
+    }
+
+    p {
+      margin: 2pt 0;
+    }
+
+    h2 {
+      break-after: avoid;
+      margin: 10pt 0 3pt;
+      padding: 2.5pt 5pt;
+      background: var(--dark);
+      color: #fff;
+      font-size: 9pt;
+    }
+
+    h2 .counts {
+      float: right;
+      font-size: 7.5pt;
+      font-weight: 400;
+    }
+
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 2pt 4pt;
+      border: .5pt solid var(--rule);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    td {
+      white-space: pre-line;
+    }
+
+    tr {
+      break-inside: avoid;
+    }
+
+    .marker {
+      width: 5mm;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    tr.group th {
+      background: var(--sub);
+      color: var(--dark);
+    }
+
+    del {
+      background: var(--del-bg);
+      color: var(--del-ink);
+      text-decoration: line-through;
+    }
+
+    ins {
+      background: var(--ins-bg);
+      color: var(--ins-ink);
+      text-decoration: underline;
+    }
+
+    .none {
+      color: var(--rule);
+    }
+  </style>
+</head>
+
+<body>
+  <h1>{{ heading }}</h1>
+  <p>{{ document.title }} · {{ document.range_from }} → {{ document.range_to }}</p>
+  <p>{{ i18n.history_legend | default('Struck through: removed wording. Underlined: new wording.') }}</p>
+  {%- set markers = {'changed': '±', 'added': '+', 'removed': '−'} %}
+  {%- for step in document.steps %}
+  <h2>{{ step['from'] }} → {{ step['to'] }}<span class="counts">
+      {{- step.counts.changed }} {{ i18n.history_changed | default('changed') }} ·
+      {{ step.counts.added }} {{ i18n.history_added | default('added') }} ·
+      {{ step.counts.removed }} {{ i18n.history_removed | default('removed') -}}
+    </span></h2>
+  {%- if not step.groups %}
+  <p>{{ i18n.history_no_changes | default('No content changes.') }}</p>
+  {%- else %}
+  <table>
+    <colgroup>
+      <col style="width: 5mm">
+      <col>
+      <col>
+    </colgroup>
+    <thead>
+      <tr>
+        <th class="marker"></th>
+        <th>{{ i18n.history_before | default('Before') }} ({{ step['from'] }})</th>
+        <th>{{ i18n.history_after | default('After') }} ({{ step['to'] }})</th>
+      </tr>
+    </thead>
+    <tbody>
+      {%- for group in step.groups %}
+      <tr class="group">
+        <th colspan="3">{{ group.title }}</th>
+      </tr>
+      {%- for change in group.changes %}
+      <tr>
+        <td class="marker">{{ markers[change.kind] }}</td>
+        <td>{{ wording(change.old, 'del') }}</td>
+        <td>{{ wording(change.new, 'ins') }}</td>
+      </tr>
+      {%- endfor %}
+      {%- endfor %}
+    </tbody>
+  </table>
+  {%- endif %}
+  {%- endfor %}
+</body>
+
+</html>
